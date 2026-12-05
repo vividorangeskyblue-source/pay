@@ -2,71 +2,174 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>おみせやさんペイ</title>
 
 <style>
 body{
-  font-family:sans-serif;
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+  background:#f5f6f8;
   text-align:center;
-  background:#f5f5f5;
-  margin-top:100px;
+  margin:0;
+  padding:30px;
+}
+
+h1{
+  color:#04c755;
+}
+
+.card{
+  max-width:400px;
+  margin:auto;
+  background:white;
+  padding:30px;
+  border-radius:24px;
+  box-shadow:0 4px 20px rgba(0,0,0,.1);
+}
+
+input{
+  width:80%;
+  font-size:32px;
+  text-align:center;
+  padding:15px;
+  border-radius:12px;
+  border:2px solid #ddd;
 }
 
 button{
-  font-size:28px;
-  padding:20px 40px;
+  margin-top:20px;
+  width:100%;
+  font-size:24px;
+  padding:18px;
   border:none;
-  border-radius:20px;
+  border-radius:16px;
   background:#04c755;
   color:white;
 }
 
-#msg{
+#status{
   margin-top:30px;
   font-size:24px;
+  min-height:50px;
+}
+
+.success{
+  animation: pop .3s ease;
+}
+
+@keyframes pop{
+  0%{transform:scale(.7);}
+  100%{transform:scale(1);}
 }
 </style>
 </head>
 
 <body>
 
-<h1>おみせやさんペイ</h1>
+<div class="card">
 
-<button id="paybtn">💴 決済する</button>
+<h1>💴 おみせやさんペイ</h1>
 
-<div id="msg">タップして決済</div>
+<input
+ id="amount"
+ type="number"
+ value="500"
+ min="1"
+>
+
+<div style="margin-top:10px;">
+円
+</div>
+
+<button id="payBtn">
+決済する
+</button>
+
+<div id="status">
+金額を入力してください
+</div>
+
+</div>
 
 <script>
-document.getElementById('paybtn').addEventListener('click', () => {
 
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const now = ctx.currentTime;
+function playPaySound(){
 
-  function note(freq,start,duration){
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+ const ctx =
+  new (window.AudioContext || window.webkitAudioContext)();
 
-    osc.type = "triangle";
-    osc.frequency.value = freq;
+ const now = ctx.currentTime;
 
-    osc.connect(gain);
-    gain.connect(ctx.destination);
+ function note(freq,start,duration){
 
-    gain.gain.setValueAtTime(0,start);
-    gain.gain.linearRampToValueAtTime(0.15,start+0.01);
-    gain.gain.exponentialRampToValueAtTime(0.001,start+duration);
+   const osc = ctx.createOscillator();
+   const gain = ctx.createGain();
 
-    osc.start(start);
-    osc.stop(start+duration);
-  }
+   osc.type = "triangle";
+   osc.frequency.value = freq;
 
-  note(784, now, 0.12);
-  note(988, now+0.12, 0.12);
-  note(1319, now+0.24, 0.35);
+   osc.connect(gain);
+   gain.connect(ctx.destination);
 
-  document.getElementById('msg').innerHTML =
-    "✅ お支払いありがとうございました";
+   gain.gain.setValueAtTime(0,start);
+   gain.gain.linearRampToValueAtTime(0.15,start+0.01);
+   gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      start+duration
+   );
+
+   osc.start(start);
+   osc.stop(start+duration);
+ }
+
+ note(784,now,0.12);
+ note(988,now+0.12,0.12);
+ note(1319,now+0.24,0.35);
+}
+
+document.getElementById('payBtn')
+.addEventListener('click',()=>{
+
+ const amount =
+ document.getElementById('amount').value;
+
+ if(!amount || Number(amount)<=0){
+   return;
+ }
+
+ const status =
+ document.getElementById('status');
+
+ status.innerHTML =
+ "🗣️ " + amount + "円のお支払いです";
+
+ const speech =
+ new SpeechSynthesisUtterance(
+   amount + "円のお支払いです"
+ );
+
+ speech.lang = "ja-JP";
+ speech.rate = 1.0;
+ speech.pitch = 1.0;
+
+ speech.onend = ()=>{
+
+   playPaySound();
+
+   setTimeout(()=>{
+
+     status.className="success";
+
+     status.innerHTML=
+      "✅ お支払いありがとうございました";
+
+   },600);
+
+ };
+
+ speechSynthesis.cancel();
+ speechSynthesis.speak(speech);
+
 });
 </script>
 
