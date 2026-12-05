@@ -2,65 +2,78 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AYAペイ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AYApay</title>
 
 <style>
+
 body{
   font-family:-apple-system,BlinkMacSystemFont,sans-serif;
   background:#f5f6f8;
-  text-align:center;
   margin:0;
   padding:30px;
-}
-
-h1{
-  color:#04c755;
+  text-align:center;
 }
 
 .card{
   max-width:400px;
   margin:auto;
-  background:white;
+  background:#ffffff;
   padding:30px;
   border-radius:24px;
   box-shadow:0 4px 20px rgba(0,0,0,.1);
 }
 
+h1{
+  color:#04c755;
+  margin-bottom:30px;
+}
+
 input{
   width:80%;
-  font-size:32px;
+  font-size:36px;
   text-align:center;
   padding:15px;
-  border-radius:12px;
   border:2px solid #ddd;
+  border-radius:12px;
 }
 
 button{
-  margin-top:20px;
   width:100%;
-  font-size:24px;
+  margin-top:20px;
   padding:18px;
+  font-size:24px;
   border:none;
   border-radius:16px;
   background:#04c755;
   color:white;
+  cursor:pointer;
+}
+
+button:active{
+  transform:scale(.98);
 }
 
 #status{
   margin-top:30px;
   font-size:24px;
-  min-height:50px;
+  min-height:60px;
 }
 
 .success{
-  animation: pop .3s ease;
+  animation:pop .3s ease;
 }
 
 @keyframes pop{
-  0%{transform:scale(.7);}
-  100%{transform:scale(1);}
+  from{
+    transform:scale(.7);
+  }
+  to{
+    transform:scale(1);
+  }
 }
+
 </style>
 </head>
 
@@ -68,16 +81,15 @@ button{
 
 <div class="card">
 
-<h1>💴 おみせやさんペイ</h1>
+<h1>AYApay</h1>
 
 <input
- id="amount"
- type="number"
- value="500"
- min="1"
->
+id="amount"
+type="number"
+value="500"
+min="1">
 
-<div style="margin-top:10px;">
+<div style="margin-top:10px;font-size:20px;">
 円
 </div>
 
@@ -95,85 +107,47 @@ button{
 
 function playPaySound(){
 
- const ctx =
-  new (window.AudioContext || window.webkitAudioContext)();
+  const ctx =
+    new (window.AudioContext || window.webkitAudioContext)();
 
- const now = ctx.currentTime;
+  const now = ctx.currentTime;
 
- function note(freq,start,duration){
+  function note(freq,start,duration){
 
-   const osc = ctx.createOscillator();
-   const gain = ctx.createGain();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
 
-   osc.type = "triangle";
-   osc.frequency.value = freq;
+    osc.type = "square";
 
-   osc.connect(gain);
-   gain.connect(ctx.destination);
+    osc.frequency.value = freq;
 
-   gain.gain.setValueAtTime(0,start);
-   gain.gain.linearRampToValueAtTime(0.15,start+0.01);
-   gain.gain.exponentialRampToValueAtTime(
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    gain.gain.setValueAtTime(0,start);
+    gain.gain.linearRampToValueAtTime(
+      0.15,
+      start + 0.01
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
       0.001,
-      start+duration
-   );
+      start + duration
+    );
 
-   osc.start(start);
-   osc.stop(start+duration);
- }
+    osc.start(start);
+    osc.stop(start + duration);
+  }
 
-note(659, now, 0.08);
-note(784, now+0.08, 0.08);
-note(988, now+0.16, 0.08);
-note(1319, now+0.24, 0.25);
+  /* ゲームのコイン獲得風 */
+
+  note(659, now,        0.08);
+  note(784, now + 0.08, 0.08);
+  note(988, now + 0.16, 0.08);
+  note(1319,now + 0.24, 0.25);
 
 }
 
-document.getElementById('payBtn')
-.addEventListener('click',()=>{
-
- const amount =
- document.getElementById('amount').value;
-
- if(!amount || Number(amount)<=0){
-   return;
- }
-
- const status =
- document.getElementById('status');
-
- status.innerHTML =
- "🗣️ " + amount + "円のお支払いです";
-
- const speech =
- new SpeechSynthesisUtterance(
-   amount + "円のお支払いです"
- );
-
- speech.lang = "ja-JP";
- speech.rate = 1.0;
- speech.pitch = 1.0;
-
- speech.onend = ()=>{
-
-   playPaySound();
-
-   setTimeout(()=>{
-
-     status.className="success";
-
-     status.innerHTML=
-      "✅ お支払いありがとうございました";
-
-   },600);
-
- };
-
- speechSynthesis.cancel();
- speechSynthesis.speak(speech);
-
-});
-</script>
-
-</body>
-</html>
+document
+.getElementById("payBtn")
+.addEvent
