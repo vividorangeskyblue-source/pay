@@ -150,4 +150,52 @@ function playPaySound(){
 
 document
 .getElementById("payBtn")
-.addEvent
+.addEventListener("click",()=>{
+
+  const amount =
+    document.getElementById("amount").value;
+
+  if(!amount || Number(amount) <= 0){
+    return;
+  }
+
+  const status =
+    document.getElementById("status");
+
+  status.className = "";
+  status.innerHTML =
+    "🗣️ " + amount + "円のお支払いです";
+
+  const speech =
+    new SpeechSynthesisUtterance(
+      amount + "円のお支払いです"
+    );
+
+  speech.lang = "ja-JP";
+  speech.rate = 1.0;
+  speech.pitch = 1.0;
+
+  speech.onend = ()=>{
+
+    playPaySound();
+
+    setTimeout(()=>{
+
+      status.className = "success";
+
+      status.innerHTML =
+        "✅ お支払いありがとうございました";
+
+    },600);
+
+  };
+
+  speechSynthesis.cancel();
+  speechSynthesis.speak(speech);
+
+});
+
+</script>
+
+</body>
+</html>
